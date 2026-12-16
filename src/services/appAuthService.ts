@@ -1,6 +1,8 @@
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithCredential,
+  GoogleAuthProvider,
   signOut,
   type User,
 } from 'firebase/auth';
@@ -37,6 +39,27 @@ export async function signInWithGoogleAccount(): Promise<User> {
     throw new Error(
       'Firebase Authentication is not configured. Check firebase-applet-config.json.'
     );
+  }
+
+  const cap = (window as any).Capacitor;
+  const isNativeAndroid = cap?.getPlatform?.() === 'android' || cap?.isNativePlatform?.();
+  const authPlugin = cap?.Plugins?.WaveChordAuth;
+
+  if (isNativeAndroid && authPlugin?.signInWithGoogle) {
+    try {
+      const res = await authPlugin.signInWithGoogle();
+      if (res?.idToken) {
+        const credential = GoogleAuthProvider.credential({ idToken: res.idToken });
+        const userCred = await signInWithCredential(auth, credential);
+        return userCred.user;
+      }
+    } catch (err: any) {
+      const msg = String(err?.message || '');
+      if (msg.includes('cancelled') || msg.includes('Cancellation')) {
+        throw new Error('Google sign-in was cancelled.');
+      }
+      throw new Error(msg || 'Unable to sign in with Google on Android.');
+    }
   }
 
   try {

@@ -284,39 +284,41 @@ class WaveChordAndroidAudioBridge {
     const plugin = this.nativePlugin;
     if (plugin && !this.initialized) {
       this.initialized = true;
-      plugin.connect?.().catch(() => {});
-      plugin
-        .addListener?.('playbackStateChanged', (data) => {
-          const cur = Number(data.currentTime);
-          const dur = Number(data.duration);
-          if (Number.isFinite(cur) && Number.isFinite(dur)) {
-            this.handlers?.onNativeTimeUpdate?.(cur, dur);
+      try {
+        plugin.connect?.();
+      } catch {}
+      const addSafeListener = (eventName: string, cb: (data: any) => void) => {
+        try {
+          const maybe = plugin.addListener?.(eventName, cb);
+          if (maybe && typeof (maybe as any).then === 'function') {
+            (maybe as Promise<any>).catch(() => {});
           }
-          if (typeof data.isPlaying === 'boolean') {
-            this.handlers?.onNativePlayStateChange?.(data.isPlaying);
-          }
-        })
-        .catch(() => {});
-      plugin
-        .addListener?.('playerStatus', (data) => {
-          if (data.isEnded === true) {
-            this.handlers?.onNativeEnded?.();
-          }
-          if (typeof data.error === 'string' && data.error) {
-            this.handlers?.onNativeError?.(data.error);
-          }
-        })
-        .catch(() => {});
-      plugin
-        .addListener?.('audioRouteChanged', () => {
-          this.handlers?.onHardwareChanged?.();
-        })
-        .catch(() => {});
-      plugin
-        .addListener?.('audioDevicesChanged', () => {
-          this.handlers?.onHardwareChanged?.();
-        })
-        .catch(() => {});
+        } catch {}
+      };
+      addSafeListener('playbackStateChanged', (data) => {
+        const cur = Number(data.currentTime);
+        const dur = Number(data.duration);
+        if (Number.isFinite(cur) && Number.isFinite(dur)) {
+          this.handlers?.onNativeTimeUpdate?.(cur, dur);
+        }
+        if (typeof data.isPlaying === 'boolean') {
+          this.handlers?.onNativePlayStateChange?.(data.isPlaying);
+        }
+      });
+      addSafeListener('playerStatus', (data) => {
+        if (data.isEnded === true) {
+          this.handlers?.onNativeEnded?.();
+        }
+        if (typeof data.error === 'string' && data.error) {
+          this.handlers?.onNativeError?.(data.error);
+        }
+      });
+      addSafeListener('audioRouteChanged', () => {
+        this.handlers?.onHardwareChanged?.();
+      });
+      addSafeListener('audioDevicesChanged', () => {
+        this.handlers?.onHardwareChanged?.();
+      });
     }
 
     if (typeof navigator !== 'undefined' && 'mediaSession' in navigator) {
