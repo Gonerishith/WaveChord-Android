@@ -89,4 +89,30 @@ object AppModule {
     @Singleton
     fun provideLrclibProvider(httpClient: HttpClient, json: Json): LrclibProvider =
         LrclibProvider(httpClient, json)
+
+    @Provides
+    @Singleton
+    fun provideSimpleCache(@ApplicationContext context: Context): androidx.media3.datasource.cache.SimpleCache {
+        val cacheDir = java.io.File(context.cacheDir, "wavechord_song_cache")
+        if (!cacheDir.exists()) cacheDir.mkdirs()
+        val databaseProvider = androidx.media3.database.StandaloneDatabaseProvider(context)
+        return androidx.media3.datasource.cache.SimpleCache(
+            cacheDir,
+            androidx.media3.datasource.cache.NoOpCacheEvictor(),
+            databaseProvider
+        )
+    }
+
+    @Provides
+    @Singleton
+    fun provideCacheDataSourceFactory(
+        simpleCache: androidx.media3.datasource.cache.SimpleCache,
+    ): androidx.media3.datasource.cache.CacheDataSource.Factory {
+        val upstreamFactory = androidx.media3.datasource.DefaultHttpDataSource.Factory()
+        return androidx.media3.datasource.cache.CacheDataSource.Factory()
+            .setCache(simpleCache)
+            .setUpstreamDataSourceFactory(upstreamFactory)
+            .setFlags(androidx.media3.datasource.cache.CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    }
 }
+

@@ -58,6 +58,7 @@ class WaveChordMediaService : MediaSessionService() {
 
     @Inject lateinit var audioEffectsController: AudioEffectsController
     @Inject lateinit var preferencesStore: PreferencesStore
+    @Inject lateinit var cacheDataSourceFactory: androidx.media3.datasource.cache.CacheDataSource.Factory
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mediaSession: MediaSession? = null
@@ -101,7 +102,10 @@ class WaveChordMediaService : MediaSessionService() {
             }
         }
 
+        val mediaSourceFactory = androidx.media3.exoplayer.source.DefaultMediaSourceFactory(cacheDataSourceFactory)
+
         return ExoPlayer.Builder(this, renderersFactory)
+            .setMediaSourceFactory(mediaSourceFactory)
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)

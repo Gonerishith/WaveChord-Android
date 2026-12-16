@@ -45,7 +45,7 @@ class YouTubeAuthorizedProvider(
         likedSongs = requiresAuth("Retrieves YouTube liked music videos when Google `youtube.readonly` OAuth scope is granted."),
         playback = restricted("Requires visible official YouTube player; audio extraction and background playback are disabled."),
         accountSync = requiresAuth("Google Sign-In authenticates your WaveChord profile; optional `youtube.readonly` scope syncs YouTube playlists & liked videos."),
-        recommendations = unsupported(),
+        recommendations = unsupported("Recommendations unavailable via YouTube provider."),
         lyrics = unsupported("Lyrics resolved separately via LRCLIB."),
         offlineDownload = restricted("Downloading YouTube streams is prohibited by YouTube Terms of Service."),
         backgroundAudioAllowed = false,

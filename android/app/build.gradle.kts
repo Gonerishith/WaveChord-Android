@@ -84,9 +84,7 @@ kotlin {
 
 dependencies {
     implementation(project(":shared"))
-    if (findProject(":capacitor-android") != null) {
-        implementation(project(":capacitor-android"))
-    }
+    implementation("com.capacitorjs:core:7.0.1")
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -99,7 +97,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.security.crypto)
     implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.playservices)
+    implementation(libs.androidx.credentials.play.services)
     implementation(libs.google.identity.googleid)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.documentfile)
@@ -141,8 +139,5 @@ dependencies {
 val capacitorBuildFile = file("capacitor.build.gradle")
 if (capacitorBuildFile.exists()) {
     apply(from = capacitorBuildFile)
-} else if (findProject(":capacitor-preferences") != null) {
-    dependencies {
-        implementation(project(":capacitor-preferences"))
-    }
 }
+

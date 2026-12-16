@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -237,6 +238,7 @@ fun LibraryScreen(
             LibrarySort.NAME -> filtered.sortedBy { it.title.lowercase() }
             LibrarySort.ARTIST -> filtered.sortedBy { it.artist.lowercase() }
             LibrarySort.DURATION -> filtered.sortedByDescending { it.durationMs }
+            else -> filtered
         }
     }
 
@@ -651,42 +653,42 @@ fun LibraryScreen(
                                 )
                             }
                         }
-
-                        item {
-                            Column(
-                                modifier = Modifier
-                                    .width(156.dp)
-                                    .clickable { selectedTab = LibraryTab.LIKED },
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(156.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(Color(0xFF9C6BF6), Color(0xFFBF6BE6), Color(0xFFE45CAF))
-                                            )
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.ThumbUp,
-                                        contentDescription = "Liked Music",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(64.dp),
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text("Liked Music", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-                                Text("Auto playlist · ${likedTracks.size}", style = MaterialTheme.typography.bodySmall, color = ext.subtleText)
-                            }
-                        }
                     }
                 }
             }
 
-            // Artists Horizontal Carousel
-            val artists = remember(allSongs) { allSongs.groupBy { it.artist }.entries.toList() }
+            item {
+                Column(
+                    modifier = Modifier
+                        .width(156.dp)
+                        .padding(horizontal = 16.dp)
+                        .clickable { selectedTab = LibraryTab.LIKED },
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(156.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(
+                                Brush.linearGradient(
+                                    listOf(Color(0xFF9C6BF6), Color(0xFFBF6BE6), Color(0xFFE45CAF))
+                                )
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ThumbUp,
+                            contentDescription = "Liked Music",
+                            tint = Color.White,
+                            modifier = Modifier.size(64.dp),
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text("Liked Music", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                    Text("Auto playlist · ${likedTracks.size}", style = MaterialTheme.typography.bodySmall, color = ext.subtleText)
+                }
+            }
+
+            val artists = allSongs.groupBy { it.artist }.entries.toList()
             if (artists.isNotEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

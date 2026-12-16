@@ -8,8 +8,10 @@ android {
 }
 
 dependencies {
-    implementation project(':capacitor-preferences')
-
+    def prefProj = findProject(':capacitor-preferences')
+    if (prefProj != null) {
+        implementation prefProj
+    }
 }
 
 

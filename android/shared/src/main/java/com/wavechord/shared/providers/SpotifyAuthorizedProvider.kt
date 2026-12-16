@@ -31,9 +31,9 @@ class SpotifyAuthorizedProvider(
     override val capabilities: ProviderCapabilities = ProviderCapabilities(
         search = unsupported("Catalog discovery defaults to Audius & iTunes unless Spotify session is connected."),
         homeFeed = unsupported("Use Spotify library sync for your personal playlists and saved songs."),
-        trending = unsupported(),
-        artists = unsupported(),
-        albums = unsupported(),
+        trending = unsupported("Trending tracks not available via Spotify session."),
+        artists = unsupported("Artists list not available via Spotify session."),
+        albums = unsupported("Albums list not available via Spotify session."),
         playlists = if (clientConfigured) requiresAuth("Connect your Spotify account to sync playlists.")
         else unsupported("Spotify OAuth client ID is not configured in this build."),
         likedSongs = if (clientConfigured) requiresAuth("Connect your Spotify account to view Saved Tracks.")
@@ -41,8 +41,8 @@ class SpotifyAuthorizedProvider(
         playback = restricted("Plays authorized preview clips when available; full Spotify streams require the Spotify app."),
         accountSync = if (clientConfigured) supported("Official Spotify OAuth PKCE library sync")
         else unsupported("Spotify OAuth client ID not configured in this build."),
-        recommendations = unsupported(),
-        lyrics = unsupported(),
+        recommendations = unsupported("Recommendations unavailable via Spotify session."),
+        lyrics = unsupported("Lyrics unavailable via Spotify session."),
         offlineDownload = restricted("Offline archiving of Spotify audio is not permitted."),
         backgroundAudioAllowed = true,
         requiresVisibleVideoPlayer = false,
